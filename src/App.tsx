@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   AppMode,
   BreadboardPlacement,
@@ -21,7 +21,9 @@ import { Oscilloscope } from './components/Oscilloscope';
 import { SignalGenerator } from './components/SignalGenerator';
 import { Multimeter } from './components/Multimeter';
 import { WorksheetPanel } from './components/WorksheetPanel';
-import { DrillView } from './components/DrillView';
+const DrillView = lazy(() =>
+  import('./components/DrillView').then((m) => ({ default: m.DrillView }))
+);
 import { Award, Clock, FlaskConical, GraduationCap, Play, Zap } from 'lucide-react';
 
 const EXAM_DURATION_SEC = 45 * 60;
@@ -320,7 +322,9 @@ export function App() {
 
       {/* Main Content */}
       {mode === 'drill' ? (
-        <DrillView />
+        <Suspense fallback={<div className="p-6 text-center text-slate-400 text-sm">Memuat mode Drill...</div>}>
+          <DrillView />
+        </Suspense>
       ) : (
         <main className="flex-1 p-3 grid grid-cols-1 xl:grid-cols-12 gap-3 max-w-[1600px] w-full mx-auto">
           {/* Top-Left: Breadboard, Buffer, PSU */}
